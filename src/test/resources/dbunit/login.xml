@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset>
+  <tb_user id="1000" login_id="dbunitTest" name="dbunit테스트" password="$2a$10$YrTYNMmpfBqd6FcHEGBJI.yZO9cbnbr/vmSnCP4pYb/TTc9k3eJ6a" email="dbunit@gmail.com" user_role="STUDENT" created_id="9999" created_name="토리" created_at="2025-07-31 11:11:11"/>
+</dataset>

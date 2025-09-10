@@ -1,0 +1,57 @@
+<data_log>
+  <record>
+    <id>1</id>
+    <methodType>POST</methodType>
+    <uri>/api/users</uri>
+    <userId>1000</userId>
+    <userName>john_doe</userName>
+    <status>SUCCESS</status>
+    <resultCode>200</resultCode>
+    <resultMessage>Request successful</resultMessage>
+    <createdAt>2025-07-24 12:00:00</createdAt>
+  </record>
+  <record>
+    <id>2</id>
+    <methodType>GET</methodType>
+    <uri>/api/orders</uri>
+    <userId>1000</userId>
+    <userName>jane_doe</userName>
+    <status>FAILED</status>
+    <resultCode>400</resultCode>
+    <resultMessage>Bad request</resultMessage>
+    <createdAt>2025-07-24 12:05:00</createdAt>
+  </record>
+  <record>
+    <id>3</id>
+    <methodType>GET</methodType>
+    <uri>/api/orders/1000</uri>
+    <userId>1001</userId>
+    <userName>jane_doe</userName>
+    <status>SUCCESS</status>
+    <resultCode>200</resultCode>
+    <resultMessage>Bad request</resultMessage>
+    <createdAt>2025-07-24 12:05:00</createdAt>
+  </record>
+  <record>
+    <id>4</id>
+    <methodType>GET</methodType>
+    <uri>/api/users/createUserInfo</uri>
+    <userId>1002</userId>
+    <userName>jane_doe</userName>
+    <status>FAILED</status>
+    <resultCode>400</resultCode>
+    <resultMessage>Bad request</resultMessage>
+    <createdAt>2025-07-24 12:05:00</createdAt>
+  </record>
+  <record>
+    <id>5</id>
+    <methodType>PUT</methodType>
+    <uri>/api/users/update/1000</uri>
+    <userId>1000</userId>
+    <userName>jane_doe</userName>
+    <status>FAILED</status>
+    <resultCode>400</resultCode>
+    <resultMessage>Bad request</resultMessage>
+    <createdAt>2025-07-24 12:05:00</createdAt>
+  </record>
+</data_log>

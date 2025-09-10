@@ -1,0 +1,122 @@
+server:
+  port: 0
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: post-service
+
+#rabbitMQ
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: admin
+    password: admin1234!
+  main:
+    allow-bean-definition-overriding: true
+
+# kafka
+  kafka:
+#    bootstrap-servers: kafka-external:19092,kafka-external:29092,kafka-external:39092 # broker 포트
+    bootstrap-servers: kafka-external:19092,kafka-external:29092 # broker 포트
+    consumer:
+      group-id: order-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        heartbeat.interval.ms: 3000 # session.timeout보다 짧게 설정
+        session.timeout.ms: 45000
+        max.poll.interval.ms: 300000
+        request.timeout.ms: 60000 # 기본 30s → 60s로 증가
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records:  5
+    producer:
+      transaction-id-prefix: tx-   # 필수!
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: manual
+      idle-event-interval: 30000
+      retry:
+        enabled: true
+        max-attempts: 3
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+# broker.properties
+#auto.create.topics.enable=true
+
+  elasticsearch:
+    uris: http://localhost:9200
+    socket-timeout: 10s
+    connection-timeout: 5s
+    username: elastic
+    password: elastic1234
+#    restclient:
+#      sniffer:
+#        interval: 10m
+#        delay-after-failure: 30s
+
+# Log
+logging:
+  config: classpath:config/logback-spring.xml
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %magenta([%thread]) %highlight(%-5level) %cyan(%logger.%M -) %yellow(%msg%n)"
+  level:
+    org.mongodb.driver: ERROR  # org.mongodb.driver 전체를 ERROR 수준 이상만 출력
+
+#db 암복호화
+jasypt:
+  encryptor:
+    password: userServiceProjectSecretKey
+
+#Resource 메세지 경로 (입력시 messages 폴더 전 경로, 미입력시 classpath 인식
+message:
+  properties:
+    root-path: ${user.dir}/build/resources/main/
+
+#Eureka 설정
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+  client:
+    service-url:
+      defaultZone: http://127.0.0.1:8761/eureka
+    fetch-registry: true
+    register-with-eureka: true
+
+#Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+#Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, busrefresh, prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+#Feign
+feign:
+  client:
+    config:
+      default:
+        errorDecoder: com.example.common.decoder.FeignErrorDecoder
+
+#Fallback(Feign)
+resilience4j:
+  circuitbreaker:
+    instances:
+      order-service:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s

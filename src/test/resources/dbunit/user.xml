@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset>
+  <tb_user id="1" login_id="junittest" name="dbunit테스트" password="$2a$10$uWv3nfq3pas3Cwcqh1NPWeOVWjI3p5BGCXE3Bj82lWmJ1fL9Z2T62"
+    email="dbunit@gmail.com" user_role="STUDENT" created_id="9999" created_name="토리" created_at="2025-07-31 11:11:11"/>
+  <tb_user id="2" login_id="junittest2" name="dbunit테스트2" password="$2a$10$uWv3nfq3pas3Cwcqh1NPWeOVWjI3p5BGCXE3Bj82lWmJ1fL9Z2T62"
+    email="dbunit2@gmail.com" user_role="STUDENT" created_id="9999" created_name="토리" created_at="2025-07-31 11:11:11"/>
+  <tb_user id="4" login_id="junittest3" name="dbunit테스트3" password="$2a$10$uWv3nfq3pas3Cwcqh1NPWeOVWjI3p5BGCXE3Bj82lWmJ1fL9Z2T62"
+    email="dbunit3@gmail.com" user_role="TEACHER" created_id="9999" created_name="토리" created_at="2025-07-31 11:11:11"/>
+  <tb_user id="4" login_id="junittest4" name="dbunit테스트4" password="$2a$10$uWv3nfq3pas3Cwcqh1NPWeOVWjI3p5BGCXE3Bj82lWmJ1fL9Z2T62"
+    email="dbunit4@gmail.com" user_role="STUDENT" created_id="9999" created_name="토리" created_at="2025-07-31 11:11:11"/>
+</dataset>

@@ -1,0 +1,7 @@
+spring:
+  cloud:
+    config:
+      import: optional:configserver:http://localhost:8888
+      uri: http://localhost:8888
+      name: post-service
+#      profile: default

@@ -1,0 +1,277 @@
+services:
+  database:
+    image: mysql:latest
+    container_name: mysql-container
+    volumes:
+      - ./db_data:/var/lib/mysql
+    ports:
+      - '3306:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: psw0227!
+      MYSQL_DATABASE:
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin1234!
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: [ "redis-server", "--requirepass", "redis1234" ]
+    volumes:
+      - redis-data:/data  # Redis가 내부적으로 /data에 데이터를 저장함
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq-host
+    ports:
+      - "5672:5672"    # 메시지 브로커 포트
+      - "15672:15672"  # 관리 UI 포트
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin1234!
+
+  nexus:
+    image: sonatype/nexus3
+    container_name: nexus
+    ports:
+      - "8081:8081"   # Nexus 웹 UI 포트
+    volumes:
+      - nexus-data:/nexus-data   # 데이터 영속성 설정
+    restart: unless-stopped
+    environment:
+      - NEXUS_SECURITY_RANDOMPASSWORD=false   # 초기 관리자 비밀번호 랜덤 생성 방지
+    networks:
+      - nexus-network
+    #초기 비번 docker exec -it nexus cat /nexus-data/admin.password로 확인
+
+#mongo keyfile - 실행전 mongo-generate-key.sh 실행(폴더 권한)
+  keyfile-generator:
+    image: alpine:latest
+    depends_on:
+      - mongo1
+      - mongo2
+      - mongo3
+    command: >
+      /bin/sh -c "apk add --no-cache openssl && openssl rand -base64 756 > /output/mongo-keyfile && chmod 400 /output/mongo-keyfile"
+    volumes:
+      - ./keyfile-data:/output
+
+#mongodb
+  mongo1:
+    image: mongo:latest
+    hostname: mongo1
+    container_name: mongo1
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin1234!
+      MONGO_INITDB_DATABASE: user_info_db  # 기본 DB 이름 설정
+    volumes:
+      - ./data/mongo1:/data/db
+      - ./init-db.js:/docker-entrypoint-initdb.d/init-db.js # 초기화 스크립트 자동 실행
+      - ./keyfile-data/mongo-keyfile:/etc/mongo-keyfile:ro
+    command: ["--replSet", "rs0", "--bind_ip_all", "--auth", "--keyFile", "/etc/mongo-keyfile"]
+    restart: always
+    networks:
+      - mongo-cluster
+
+  mongo2:
+    image: mongo:latest
+    hostname: mongo2
+    container_name: mongo2
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin1234!
+      MONGO_INITDB_DATABASE: user_info_db  # 기본 DB 이름 설정
+    volumes:
+      - ./data/mongo2:/data/db
+      - ./init-db.js:/docker-entrypoint-initdb.d/init-db.js # 초기화 스크립트 자동 실행
+      - ./keyfile-data/mongo-keyfile:/etc/mongo-keyfile:ro
+    command: [ "--replSet", "rs0", "--bind_ip_all", "--auth", "--keyFile", "/etc/mongo-keyfile" ]
+    restart: always
+    networks:
+      - mongo-cluster
+
+
+  mongo3:
+    image: mongo:latest
+    hostname: mongo3
+    container_name: mongo3
+    ports:
+      - "27019:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin1234!
+      MONGO_INITDB_DATABASE: user_info_db  # 기본 DB 이름 설정
+    volumes:
+      - ./data/mongo3:/data/db
+      - ./init-db.js:/docker-entrypoint-initdb.d/init-db.js # 초기화 스크립트 자동 실행
+      - ./keyfile-data/mongo-keyfile:/etc/mongo-keyfile:ro
+    command: [ "--replSet", "rs0", "--bind_ip_all", "--auth", "--keyFile", "/etc/mongo-keyfile" ]
+    restart: always
+    networks:
+      - mongo-cluster
+
+#kafka
+  kafka1:
+    container_name: kafka1
+    image: bitnami/kafka:3.6.0
+    hostname: kafka1
+    ports:
+      - "19092:19092"
+      - "19093:9093"
+    environment:
+      - KAFKA_ENABLE_KRAFT=yes
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_BROKER_ID=1
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
+      - KAFKA_CFG_LISTENERS=INTERNAL://:9092,EXTERNAL://:19092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=INTERNAL://kafka1:9092,EXTERNAL://kafka-external:19092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+#      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093,2@kafka2:9093
+      - KAFKA_KRAFT_CLUSTER_ID=dsYPoeodQGGUKEjUVRrH3w
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    networks:
+      - kafka-network
+
+  kafka2:
+    container_name: kafka2
+    image: bitnami/kafka:3.6.0
+    hostname: kafka2
+    ports:
+      - "29092:29092"
+      - "29093:9093"
+    environment:
+      - KAFKA_ENABLE_KRAFT=yes
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_BROKER_ID=2
+      - KAFKA_CFG_NODE_ID=2
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
+      - KAFKA_CFG_LISTENERS=INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=INTERNAL://kafka2:9092,EXTERNAL://kafka-external:29092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+#      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093,2@kafka2:9093
+      - KAFKA_KRAFT_CLUSTER_ID=dsYPoeodQGGUKEjUVRrH3w
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    networks:
+      - kafka-network
+
+#  kafka3:
+#    container_name: kafka3
+#    image: bitnami/kafka:3.6.0
+#    hostname: kafka3
+#    ports:
+#      - "39092:39092"
+#      - "39093:9093"
+#    environment:
+#      - KAFKA_ENABLE_KRAFT=yes
+#      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+#      - KAFKA_CFG_BROKER_ID=3
+#      - KAFKA_CFG_NODE_ID=3
+#      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
+#      - KAFKA_CFG_LISTENERS=INTERNAL://:9092,EXTERNAL://:39092,CONTROLLER://:9093
+#      - KAFKA_CFG_ADVERTISED_LISTENERS=INTERNAL://kafka3:9092,EXTERNAL://kafka-external:39092
+#      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+#      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+#      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+#      - KAFKA_KRAFT_CLUSTER_ID=dsYPoeodQGGUKEjUVRrH3w
+#      - ALLOW_PLAINTEXT_LISTENER=yes
+#    networks:
+#      - kafka-network
+
+#Monitoring (Prometheus, Grafana, Node Exporter)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus-local.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  # cpu, memory, disk 등을 체크
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    restart: unless-stopped
+
+  # mongo replica check
+#  mongodb-exporter:
+#    image: percona/mongodb_exporter:0.40
+#    container_name: mongodb-exporter
+#    environment:
+#      MONGODB_URI: mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0
+#    ports:
+#      - "9216:9216"
+##    networks:
+##      - mongo-net
+##      - monitor-net
+  #Alertmanager, custom alarm 설정은 나중에...
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true  # 보안 인증 활성화
+#      - xpack.security.http.ssl.enabled=false # 보안 설정
+      - ELASTIC_PASSWORD=elastic1234
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g    # 메모리 설정
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  kibana: #실행전 elasticsearch에서 서비스 토큰 생성 필요
+    image: docker.elastic.co/kibana/kibana:8.17.4
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_SERVICEACCOUNTTOKEN=AAEAAWVsYXN0aWMva2liYW5hL2tpYmFuYV90b2tlbjpLMzgxbndNVVNDbW5DSnZJMldiQ0x3
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+volumes:
+  redis-data:
+  rabbitmq-data:
+  esdata:
+  nexus-data:   # Nexus 데이터 저장을 위한 Docker 볼륨
+  mongodb_data: # 데이터 영속성을 위한 볼륨
+
+networks:
+  mongo-cluster:
+    name: mongo-cluster
+    driver: bridge
+  nexus-network:
+    name: nexus-network
+    driver: bridge
+  kafka-network:
+    name: kafka-network
+    driver: bridge 

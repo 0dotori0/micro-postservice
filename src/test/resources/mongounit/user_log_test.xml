@@ -1,0 +1,32 @@
+<user_log>
+  <record>
+    <id>1000</id>
+    <name>tori</name>
+    <email>test@test.com</email>
+    <age>11</age>
+  </record>
+  <record>
+    <id>1001</id>
+    <name>dotori</name>
+    <email>test2@test.com</email>
+    <age>22</age>
+  </record>
+  <record>
+    <id>1002</id>
+    <name>victori</name>
+    <email>test3@test.com</email>
+    <age>33</age>
+  </record>
+  <record>
+    <id>1003</id>
+    <name>hamtori</name>
+    <email>test4@test.com</email>
+    <age>43</age>
+  </record>
+  <record>
+    <id>1004</id>
+    <name>whytori</name>
+    <email>test5@test.com</email>
+    <age>55</age>
+  </record>
+</user_log>
